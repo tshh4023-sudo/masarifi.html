@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مصاريفي</title>
+<style>
+body{font-family:Arial;background:#f2f2f2;padding:20px;text-align:center}
+.box{background:white;padding:20px;border-radius:15px;max-width:400px;margin:auto}
+input,select{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #ccc}
+button{width:100%;padding:12px;background:#00A651;color:white;border:none;border-radius:8px;font-size:16px}
+.item{display:flex;justify-content:space-between;background:#eee;padding:10px;border-radius:8px;margin:5px 0}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>💰 مصاريفي</h1>
+<h2 id="total">الإجمالي: 0 درهم</h2>
+<input id="name" placeholder="وش اشتريت؟ مثال: غداء">
+<input id="amount" type="number" placeholder="كم السعر؟">
+<select id="cat">
+<option>أكل</option><option>مواصلات</option><option>تسوق</option><option>أخرى</option>
+</select>
+<button onclick="add()">+ إضافة مصروف</button>
+<div id="list"></div>
+<button onclick="clearAll()" style="background:red;margin-top:10px">مسح الكل</button>
+</div>
+<script>
+let data = JSON.parse(localStorage.getItem('masarifi')||'[]');
+function show(){
+let t=0; let h='';
+data.forEach((e,i)=>{t+=Number(e.amount); h+=`<div class="item"><span>${e.name} - ${e.cat}</span><b>${e.amount} درهم</b></div>`});
+document.getElementById('list').innerHTML=h;
+document.getElementById('total').innerText='الإجمالي: '+t+' درهم';
+}
+function add(){
+let n=document.getElementById('name').value;
+let a=document.getElementById('amount').value;
+let c=document.getElementById('cat').value;
+if(!n||!a){alert('اكتب الاسم والسعر');return;}
+data.push({name:n,amount:a,cat:c});
+localStorage.setItem('masarifi',JSON.stringify(data));
+document.getElementById('name').value='';document.getElementById('amount').value='';
+show();
+}
+function clearAll(){data=[];localStorage.removeItem('masarifi');show();}
+show();
+</script>
+</body>
+</html>
