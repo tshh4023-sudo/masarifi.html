@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لي وعليّ</title>
+<style>
+body{font-family:Arial;background:#f2f2f2;padding:20px;text-align:center}
+.box{background:white;padding:20px;border-radius:15px;max-width:420px;margin:auto}
+input,select{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #ccc;font-size:15px}
+button{width:100%;padding:12px;background:#00A651;color:white;border:none;border-radius:8px;font-size:16px;cursor:pointer}
+.item{display:flex;justify-content:space-between;align-items:center;background:#eee;padding:10px;border-radius:8px;margin:5px 0;text-align:right}
+.del{background:red;width:35px;padding:5px}
+.top{display:flex;gap:8px}
+.card{flex:1;padding:10px;border-radius:10px;color:white}
+.green{background:#00A651}
+.red{background:#e74c3c}
+.blue{background:#3498db}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>💰 لي وعليّ</h1>
+<div class="top">
+<div class="card green"><div>لي عند الناس</div><b id="tMe">0</b></div>
+<div class="card red"><div>عليّ للناس</div><b id="tOn">0</b></div>
+<div class="card blue"><div>الصافي</div><b id="tNet">0</b></div>
+</div>
+<br>
+<input id="name" placeholder="اسم الشخص - مثال: محمد">
+<input id="amount" type="number" placeholder="كم المبلغ؟">
+<input id="note" placeholder="السبب - مثال: سلف - اختياري">
+<select id="type">
+<option value="me">له عليّ - هو يدين لي</option>
+<option value="on">عليّ له - أنا أدين له</option>
+</select>
+<button onclick="add()">+ إضافة دين</button>
+<div id="list"></div>
+<button onclick="clearAll()" style="background:#888;margin-top:10px">مسح الكل</button>
+</div>
+<script>
+let data = JSON.parse(localStorage.getItem('dayoon')||'[]');
+function show(){
+let me=0, on=0, h='';
+data.forEach((e,i)=>{
+if(e.type=='me') me+=Number(e.amount); else on+=Number(e.amount);
+let color = e.type=='me' ? '#00A651' : '#e74c3c';
+let txt = e.type=='me' ? 'له عليّ' : 'عليّ له';
+h+=`<div class="item"><div><b>${e.name}</b> - <span style="color:${color}">${txt}</span><br><small>${e.note||''}</small></div><div><b>${e.amount} درهم</b><br><button class="del" onclick="del(${i})">X</button></div></div>`;
+});
+document.getElementById('list').innerHTML=h || '<p>ما فيه ديون الحين 🎉</p>';
+document.getElementById('tMe').innerText = me + ' درهم';
+document.getElementById('tOn').innerText = on + ' درهم';
+let net = me - on;
+document.getElementById('tNet').innerText = net + ' درهم';
+}
+function add(){
+let n=document.getElementById('name').value;
+let a=document.getElementById('amount').value;
+let note=document.getElementById('note').value;
+let t=document.getElementById('type').value;
+if(!n||!a){alert('اكتب الاسم والمبلغ');return;}
+data.push({name:n,amount:a,note:note,type:t});
+localStorage.setItem('dayoon',JSON.stringify(data));
+document.getElementById('name').value='';document.getElementById('amount').value='';document.getElementById('note').value='';
+show();
+}
+function del(i){data.splice(i,1);localStorage.setItem('dayoon',JSON.stringify(data));show();}
+function clearAll(){if(confirm('متأكد تمسح الكل؟')){data=[];localStorage.removeItem('dayoon');show();}}
+show();
+</script>
+</body>
+</html>
